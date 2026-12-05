@@ -17,7 +17,7 @@ Prototyp pro pilot: web, kde si lidé domluví osobní konzultaci s architektkou
 - `lib/metrics.ts` – souhrn pro administraci
 - `lib/schema.ts` + `migrations/NNN_*.sql` – tabulka `leads`; `scripts/migrate.mjs` migrace spouští (na Vercelu při produkčním buildu)
 - `lib/storage.ts` – nahrání fotky a podepsané odkazy pro administraci
-- `lib/auth.ts` – Neon Auth (`requireUser()` v administraci)
+- `lib/auth.ts` – Neon Auth (`requireAdmin()` v administraci)
 - `seed.sql` – tři fiktivní poptávky
 - `tests/` – `node --test`
 
@@ -31,7 +31,7 @@ npm run dev
 npm test && npm run lint && npm run build
 ```
 
-Admin účet: v Neon Auth je registrace vypnutá. Nový účet = dočasně povolit registraci (Neon → Auth → Email & password), zaregistrovat přes `POST /api/auth/sign-up/email` a registraci zase vypnout.
+Adminem je jen účet, jehož e-mail je v `ADMIN_EMAILS` (čárkami oddělený seznam); ostatní přihlášení do `/admin` nesmí. Admin účet: v Neon Auth je registrace vypnutá. Nový účet = dočasně povolit registraci (Neon → Auth → Email & password), zaregistrovat přes `POST /api/auth/sign-up/email` a registraci zase vypnout.
 
 ## Nasazení (Vercel)
 

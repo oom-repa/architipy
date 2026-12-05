@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { and, desc, eq, type SQL } from "drizzle-orm";
 import { SignOutButton } from "@/components/sign-out-button";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatPercent, summarize } from "@/lib/metrics";
 import { PRODUCTS, STATUSES, STATUS_IDS, type Status } from "@/lib/products";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Administrace – Architipy" };
 type Filters = { stav?: string; kanal?: string };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<Filters> }) {
-  const user = await requireUser();
+  const user = await requireAdmin();
   const { stav, kanal } = await searchParams;
 
   const all = await db().select().from(leads).orderBy(desc(leads.createdAt));
