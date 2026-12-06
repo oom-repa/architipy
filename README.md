@@ -21,6 +21,8 @@ Prototyp pro pilot: web, kde si lidé domluví osobní konzultaci s architektkou
 - `seed.sql` – tři fiktivní poptávky
 - `tests/` – `node --test`
 
+Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `demo@architipy-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`.
+
 ## Spuštění
 
 ```bash
