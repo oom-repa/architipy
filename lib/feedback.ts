@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { currentUser, isAdmin } from "./auth";
 import { db } from "./db";
-import { DEMO_EMAIL } from "./demo-account";
+import { isDemoEmail } from "./demo-account";
 import { issueBody, issueTitle, LAST_LEAD_COOKIE, OD_COOKIE, type FeedbackRecord } from "./feedback-format";
 import { CHANNEL_COOKIE } from "./products";
 import { feedback } from "./schema";
@@ -28,7 +28,7 @@ export async function saveFeedback(input: FeedbackRecord) {
     leadId: input.leadId ?? (input.kind === "otazka" ? jar.get(LAST_LEAD_COOKIE)?.value || null : null),
     appVersion: appVersion(),
     account: user?.email ?? null,
-    role: !user ? "nepřihlášený" : user.email === DEMO_EMAIL ? "demo" : isAdmin(user) ? "admin" : "přihlášený",
+    role: !user ? "nepřihlášený" : isDemoEmail(user.email) ? "demo" : isAdmin(user) ? "admin" : "přihlášený",
   };
 
   const [row] = await db()

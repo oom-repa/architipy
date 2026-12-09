@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { and, desc, eq, type SQL } from "drizzle-orm";
 import { SignOutButton } from "@/components/sign-out-button";
 import { requireAdmin } from "@/lib/auth";
+import { displayName } from "@/lib/demo-account";
 import { db } from "@/lib/db";
 import { FEEDBACK_KINDS, PREP_WISH_QUESTION } from "@/lib/feedback-format";
 import { formatPercent, summarize } from "@/lib/metrics";
-import { PRODUCTS, STATUSES, STATUS_IDS, type Status } from "@/lib/products";
+import { formatPrice, PRODUCTS, STATUSES, STATUS_IDS, type Status } from "@/lib/products";
 import { feedback, leads, type Lead } from "@/lib/schema";
 import { photoUrl } from "@/lib/storage";
 import { updateLead } from "./actions";
@@ -38,13 +39,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <h1 className="mt-2 font-serif text-3xl tracking-tight">Poptávky</h1>
         </div>
         <div className="flex gap-4 text-sm text-muted">
-          <span>{user.email}</span>
+          <span>{displayName(user)}</span>
           <SignOutButton />
         </div>
       </div>
 
-      <section className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <Stat label="Leadů celkem" value={String(stats.total)} />
+        <Stat label="Tržby" value={formatPrice(stats.revenue)} hint="z proběhlých schůzek" />
         <Stat label="Konverze (proběhlo)" value={formatPercent(stats.conversion)} hint={`${stats.done} z ${stats.total}`} />
         <Stat
           label="Prům. spokojenost"
@@ -65,6 +67,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <th className="px-4 py-3 text-right font-medium">Leadů</th>
               <th className="px-4 py-3 text-right font-medium">Proběhlo</th>
               <th className="px-4 py-3 text-right font-medium">Konverze</th>
+              <th className="px-4 py-3 text-right font-medium">Tržby</th>
             </tr>
           </thead>
           <tbody>
@@ -78,11 +81,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <td className="px-4 py-2.5 text-right">{c.total}</td>
                 <td className="px-4 py-2.5 text-right">{c.done}</td>
                 <td className="px-4 py-2.5 text-right">{formatPercent(c.total ? c.done / c.total : null)}</td>
+                <td className="px-4 py-2.5 text-right whitespace-nowrap">{formatPrice(c.revenue)}</td>
               </tr>
             ))}
             {stats.channels.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-muted">
+                <td colSpan={5} className="px-4 py-6 text-center text-muted">
                   Zatím žádné poptávky.
                 </td>
               </tr>

@@ -61,22 +61,35 @@ Klienti: běžní lidé řešící bydlení. Nabídka: architekti, v pilotu jedn
 ## Struktura
 
 - `lib/products.ts` – nabídka, ceny, stavy a čtení kanálu z URL (vše na jednom místě)
-- `lib/metrics.ts` – souhrn pro administraci
+- `lib/metrics.ts` – souhrn pro administraci (vč. tržeb z proběhlých schůzek)
 - `lib/feedback.ts` + `lib/feedback-format.ts` – uložení zpětné vazby a issue na GitHubu; `components/feedback-*.tsx`, `components/after-order-question.tsx` – panel a otázka
-- `lib/schema.ts` + `migrations/NNN_*.sql` – tabulky `leads` a `feedback`; `scripts/migrate.mjs` migrace spouští (na Vercelu při produkčním buildu)
+- `lib/schema.ts` + `migrations/NNN_*.sql` – tabulky `leads` a `feedback`; `scripts/migrate.mjs` migrace spouští (na Vercelu při produkčním buildu, po nich seed a demo účty)
 - `lib/storage.ts` – nahrání fotky a podepsané odkazy pro administraci
 - `lib/auth.ts` – Neon Auth (`requireAdmin()` v administraci)
-- `seed.sql` – tři fiktivní poptávky
+- `seed.sql` – dvanáct fiktivních poptávek pro demo (různé stavy a kanály), nahrává se při buildu
+- `lib/demo-account.ts`, `lib/demo-bootstrap.ts` – demo účty a jejich automatické založení
 - `tests/` – `node --test`
 
-Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `demo@architipy-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`.
+## Demo přihlášení
+
+Každá role, která se přihlašuje, má vlastní personalizovaný demo účet – přihlašovací jméno je role + křestní jméno (seznam v `lib/demo-account.ts`, na přihlašovací stránce jako tlačítka „Vyzkoušet jako …“). Heslo je u všech `demo`.
+
+| Jméno | Heslo | Role |
+| --- | --- | --- |
+| `architektka.marie` | `demo` | architektka / provozovatel – v appce „Ing. arch. Marie Návrhová“; administrace s poptávkami jejích klientů v různých stavech, kanály a tržbami (`seed.sql`) |
+
+Klient se nepřihlašuje – jeho stranu jde projít bez účtu přes `/objednat`. Skryté aliasy (na stránce se neukazují): `provozovatel`, původní `demo` a `demo1`, všechny s heslem `demo`.
+
+- Server (`app/api/auth/[...path]`) přeloží jméno na skrytý technický e-mail (`demo@architipy-demo.cz`) a skutečné heslo z env `DEMO_PASSWORD`. Demo účet má přístup do administrace natvrdo v kódu (`isAdmin` v `lib/auth.ts`), bez `ADMIN_EMAILS`. V appce se místo e-mailu ukazuje jeho jméno (`displayName`).
+- Účty se zakládají samy, idempotentně (`lib/demo-bootstrap.ts`): při produkčním buildu (`scripts/demo-accounts.mjs` po migracích a seedu) a pojistkou při prvním přihlášení demo účtu, pokud ještě neexistuje. Používá oficiální endpoint Neon Auth `sign-up/email` s hlavičkou Origin z trusted domains (produkční adresa, záložně localhost), takže hash hesla počítá sám Neon Auth. Demo e-maily projdou kontrolou `ALLOWED_EMAILS` i webhookem natvrdo. Kdyby Neon Auth vyžadoval ověření e-mailu, demo e-maily se v `neon_auth.user` označí jako ověřené; zároveň se tam srovná zobrazované jméno.
+- Ukázková data (`seed.sql`) se nahrají samy při produkčním buildu (`scripts/seed.mjs`, `ON CONFLICT DO NOTHING`).
 
 ## Spuštění
 
 ```bash
 cp .env.example .env.local   # hodnoty z Neon konzole
 npm install
-npm run db:migrate && npm run db:seed
+npm run db:migrate && npm run db:seed && npm run db:demo-accounts   # na Vercelu samo při buildu
 npm run dev
 npm test && npm run lint && npm run build
 ```
@@ -89,4 +102,4 @@ Registrace jen pro e-maily nebo domény z env `ALLOWED_EMAILS` (čárkami, např
 
 Projekt napojený na repo, framework **Next.js**, region `fra1`, build command `npm run vercel-build`, proměnné z `.env.example` jako *sensitive*. V Neonu přidat produkční adresu do *Auth → trusted domains*. Každý push do `master` nasazuje. Postup: `PLAYBOOK.md` v `oom-repa/factory`.
 
-Docker: `docker build -t architipy . && docker run -p 3000:3000 --env-file .env.local architipy` (migrace proběhnou při startu).
+Docker: `docker build -t architipy . && docker run -p 3000:3000 --env-file .env.local architipy` (migrace a seed proběhnou při startu, demo účet se založí při prvním přihlášení).

@@ -1,13 +1,25 @@
 // Souhrn pro administraci – čistá funkce nad seznamem leadů.
+import { PRODUCTS } from "./products.ts";
 
 type LeadForMetrics = {
+  product: keyof typeof PRODUCTS;
   channel: string;
   status: string;
   satisfaction: number | null;
   boughtMininavrh: boolean | null;
 };
 
-export type ChannelRow = { channel: string; total: number; done: number };
+export type ChannelRow = { channel: string; total: number; done: number; revenue: number };
+
+/**
+ * Tržba z poptávky: cena objednaného produktu, když schůzka proběhla
+ * (platí se vždy předem), plus mininávrh, pokud ho klient po konzultaci koupil.
+ */
+export function leadRevenue(lead: LeadForMetrics) {
+  if (lead.status !== "probehlo") return 0;
+  const upsell = lead.product === "konzultace" && lead.boughtMininavrh === true ? PRODUCTS.mininavrh.price : 0;
+  return PRODUCTS[lead.product].price + upsell;
+}
 
 export function summarize(leads: LeadForMetrics[]) {
   const total = leads.length;
@@ -17,8 +29,9 @@ export function summarize(leads: LeadForMetrics[]) {
 
   const byChannel = new Map<string, ChannelRow>();
   for (const l of leads) {
-    const row = byChannel.get(l.channel) ?? { channel: l.channel, total: 0, done: 0 };
+    const row = byChannel.get(l.channel) ?? { channel: l.channel, total: 0, done: 0, revenue: 0 };
     row.total++;
+    row.revenue += leadRevenue(l);
     if (l.status === "probehlo") row.done++;
     byChannel.set(l.channel, row);
   }
@@ -28,6 +41,7 @@ export function summarize(leads: LeadForMetrics[]) {
     done: done.length,
     conversion: ratio(done.length, total),
     avgSatisfaction: rated.length ? rated.reduce((s, l) => s + l.satisfaction!, 0) / rated.length : null,
+    revenue: leads.reduce((s, l) => s + leadRevenue(l), 0),
     mininavrhBought: bought,
     // Kolik z proběhlých konzultací pokračovalo mininávrhem.
     mininavrhConversion: ratio(bought, done.length),
