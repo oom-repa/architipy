@@ -60,14 +60,19 @@ Klienti: běžní lidé řešící bydlení. Nabídka: architekti, v pilotu jedn
 ## Struktura
 
 - `lib/products.ts` – nabídka, ceny, stavy a čtení kanálu z URL (vše na jednom místě)
-- `lib/metrics.ts` – souhrn pro administraci
+- `lib/metrics.ts` – souhrn pro administraci (vč. tržeb z proběhlých schůzek)
 - `lib/schema.ts` + `migrations/NNN_*.sql` – tabulka `leads`; `scripts/migrate.mjs` migrace spouští (na Vercelu při produkčním buildu)
 - `lib/storage.ts` – nahrání fotky a podepsané odkazy pro administraci
 - `lib/auth.ts` – Neon Auth (`requireAdmin()` v administraci)
-- `seed.sql` – tři fiktivní poptávky
+- `seed.sql` – dvanáct fiktivních poptávek pro demo (různé stavy a kanály)
 - `tests/` – `node --test`
 
-Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `demo@architipy-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`.
+Vyzkoušení: každá role, která se přihlašuje, má vlastní demo účet (seznam v `lib/demo-account.ts`, na přihlašovací stránce jako tlačítka „Vyzkoušet jako …“):
+
+- `demo` / `demo` → architektka / provozovatel: administrace s ukázkovými poptávkami v různých stavech, kanály a tržbami (`seed.sql`).
+- Klient se nepřihlašuje – jeho stranu jde projít bez účtu přes `/objednat`.
+
+Server jméno / heslo přeloží na demo účet (`demo@architipy-demo.cz`); jeho heslo je jen v env `DEMO_PASSWORD`. Demo účet má přístup do administrace i bez `ADMIN_EMAILS`.
 
 ## Spuštění
 
