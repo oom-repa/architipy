@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { DEMO_ACCOUNTS } from "@/lib/demo-account";
+import { DEMO_ACCOUNTS, DEMO_INPUT_PASSWORD } from "@/lib/demo-account";
 
-// Přihlášení pro admina a demo účty; registrace je v Neon Auth vypnutá, účet zakládá správce.
+// Přihlášení pro admina a demo účty (demo1 / demo …); demo účty se zakládají samy.
 export default function SignInPage() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -21,12 +21,12 @@ export default function SignInPage() {
     setError("");
     try {
       // @neon/auth při špatném hesle výjimku vyhazuje, jindy ji vrací v `error`.
-      // Demo jméno / jméno (např. „demo“ / „demo“) přeloží na demo účet server (lib/demo-account.ts).
+      // Demo jméno / heslo (např. „demo1“ / „demo“) přeloží na demo účet server (lib/demo-account.ts).
       const { error } = await authClient.signIn.email({ email, password });
       if (error) throw error;
       window.location.replace("/admin");
     } catch {
-      setError("Špatný e-mail nebo heslo");
+      setError("Špatné přihlašovací údaje");
       setPending(false);
     }
   }
@@ -38,7 +38,7 @@ export default function SignInPage() {
         <h1 className="font-serif text-3xl tracking-tight">Přihlášení</h1>
         <div>
           <label htmlFor="email" className="label">
-            E-mail
+            E-mail nebo jméno
           </label>
           <input
             id="email"
@@ -65,15 +65,20 @@ export default function SignInPage() {
 
       <section className="mt-10 border-t border-line pt-6">
         <h2 className="font-semibold">Vyzkoušet demo</h2>
-        <p className="mt-1 text-sm text-muted">Každá role má vlastní demo účet s ukázkovými daty. Jméno i heslo jsou stejné.</p>
+        <p className="mt-1 text-sm text-muted">
+          Každá role má vlastní demo účet s ukázkovými daty. Heslo je u všech <strong>{DEMO_INPUT_PASSWORD}</strong>.
+        </p>
         <ul className="mt-4 space-y-3">
           {DEMO_ACCOUNTS.map((account) => (
             <li key={account.login} className="card p-4">
-              <button type="button" disabled={pending} onClick={() => signIn(account.login, account.login)} className="btn w-full">
+              <button type="button" disabled={pending} onClick={() => signIn(account.login, DEMO_INPUT_PASSWORD)} className="btn w-full">
                 Vyzkoušet jako {account.role.toLowerCase()}
               </button>
               <p className="mt-2 text-sm text-muted">
-                {account.description} Jméno a heslo: <strong>{account.login}</strong>
+                <strong>
+                  {account.login} – {account.role.toLowerCase()}
+                </strong>
+                , heslo {DEMO_INPUT_PASSWORD}. {account.description}
               </p>
             </li>
           ))}
