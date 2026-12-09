@@ -55,13 +55,15 @@ Klienti: běžní lidé řešící bydlení. Nabídka: architekti, v pilotu jedn
 - `/` – landing s nabídkou. Parametr `?ref=`, `utm_source` nebo `utm_campaign` uloží `proxy.ts` do cookie (30 dní).
 - `/objednat` – poptávka (výběr služby, kontakt, popis, až 3 fotky zmenšené v prohlížeči). Server action `app/objednat/actions.ts` uloží lead s kanálem z cookie (jinak `direct`).
 - `/hotovo` – potvrzení. Žádný e-mail se neposílá.
-- `/admin` – po přihlášení (`/prihlaseni`): metriky, rozpad podle kanálu, filtr, úprava stavu, poznámky, spokojenosti a „koupil mininávrh“.
+- `/admin` – po přihlášení (`/prihlaseni`): metriky, rozpad podle kanálu, filtr, úprava stavu, poznámky, spokojenosti a „koupil mininávrh“; u proběhlé schůzky pole „Co by příště pomohlo vědět předem?“ a dole posledních 20 zpětných vazeb.
+- Zpětná vazba: tlačítko vpravo dole na každé stránce (Chyba / Nápad / Dojem, diktování, nepovinné „Kdo jste“), na `/hotovo` otázka „Co vás málem odradilo?“ (palec + věta, jednou za návštěvu). `POST /api/feedback` uloží do tabulky `feedback` s kanálem z cookie, poptávkou, účtem, rolí, verzí (commit), prohlížečem, oknem a poslední chybou z konzole; s `FEEDBACK_GITHUB_TOKEN` založí i issue v `FEEDBACK_GITHUB_REPO` (výchozí `oom-repa/zpetna-vazba`) se štítkem `architipy`. Osobní odkaz `?od=jmeno` se uloží do cookie a přidá ke zpětné vazbě.
 
 ## Struktura
 
 - `lib/products.ts` – nabídka, ceny, stavy a čtení kanálu z URL (vše na jednom místě)
 - `lib/metrics.ts` – souhrn pro administraci
-- `lib/schema.ts` + `migrations/NNN_*.sql` – tabulka `leads`; `scripts/migrate.mjs` migrace spouští (na Vercelu při produkčním buildu)
+- `lib/feedback.ts` + `lib/feedback-format.ts` – uložení zpětné vazby a issue na GitHubu; `components/feedback-*.tsx`, `components/after-order-question.tsx` – panel a otázka
+- `lib/schema.ts` + `migrations/NNN_*.sql` – tabulky `leads` a `feedback`; `scripts/migrate.mjs` migrace spouští (na Vercelu při produkčním buildu)
 - `lib/storage.ts` – nahrání fotky a podepsané odkazy pro administraci
 - `lib/auth.ts` – Neon Auth (`requireAdmin()` v administraci)
 - `seed.sql` – tři fiktivní poptávky
