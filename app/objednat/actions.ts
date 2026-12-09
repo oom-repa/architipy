@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { CHANNEL_COOKIE, PRODUCT_IDS, type ProductId } from "@/lib/products";
+import { LAST_LEAD_COOKIE } from "@/lib/feedback-format";
 import { leads } from "@/lib/schema";
 import { uploadPhoto } from "@/lib/storage";
 
@@ -30,9 +31,10 @@ export async function submitLead(_prev: string | null, form: FormData): Promise<
     }
   }
 
-  const channel = (await cookies()).get(CHANNEL_COOKIE)?.value || "direct";
+  const jar = await cookies();
+  const channel = jar.get(CHANNEL_COOKIE)?.value || "direct";
 
-  await db()
+  const [lead] = await db()
     .insert(leads)
     .values({
       product,
@@ -45,7 +47,11 @@ export async function submitLead(_prev: string | null, form: FormData): Promise<
       locationArea: value("locationArea"),
       preferredTimes: value("preferredTimes"),
       photoUrls: photoKeys,
-    });
+    })
+    .returning({ id: leads.id });
+
+  // Odpověď na otázku na stránce /hotovo se přiřadí k této poptávce.
+  jar.set(LAST_LEAD_COOKIE, lead.id, { maxAge: 60 * 60 * 24, httpOnly: true, sameSite: "lax", path: "/" });
 
   redirect("/hotovo");
 }
