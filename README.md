@@ -70,16 +70,16 @@ Klienti: běžní lidé řešící bydlení. Nabídka: architekti, v pilotu jedn
 
 ## Demo přihlášení
 
-Každá role, která se přihlašuje, má vlastní demo účet (seznam v `lib/demo-account.ts`, na přihlašovací stránce jako tlačítka „Vyzkoušet jako …“). Heslo je u všech `demo`.
+Každá role, která se přihlašuje, má vlastní personalizovaný demo účet – přihlašovací jméno je role + křestní jméno (seznam v `lib/demo-account.ts`, na přihlašovací stránce jako tlačítka „Vyzkoušet jako …“). Heslo je u všech `demo`.
 
 | Jméno | Heslo | Role |
 | --- | --- | --- |
-| `demo1` | `demo` | architektka / provozovatel – administrace s ukázkovými poptávkami v různých stavech, kanály a tržbami (`seed.sql`) |
+| `architektka.marie` | `demo` | architektka / provozovatel – v appce „Ing. arch. Marie Návrhová“; administrace s poptávkami jejích klientů v různých stavech, kanály a tržbami (`seed.sql`) |
 
-Klient se nepřihlašuje – jeho stranu jde projít bez účtu přes `/objednat`. Původní `demo` / `demo` dál funguje jako alias pro provozovatele.
+Klient se nepřihlašuje – jeho stranu jde projít bez účtu přes `/objednat`. Skryté aliasy (na stránce se neukazují): `provozovatel`, původní `demo` a `demo1`, všechny s heslem `demo`.
 
-- Server (`app/api/auth/[...path]`) přeloží jméno na skrytý technický e-mail (`demo@architipy-demo.cz`) a skutečné heslo z env `DEMO_PASSWORD`. Demo účet má přístup do administrace natvrdo v kódu (`isAdmin` v `lib/auth.ts`), bez `ADMIN_EMAILS`.
-- Účty se zakládají samy, idempotentně (`lib/demo-bootstrap.ts`): při produkčním buildu (`scripts/demo-accounts.mjs` po migracích a seedu) a pojistkou při prvním přihlášení demo účtu, pokud ještě neexistuje. Používá oficiální endpoint Neon Auth `sign-up/email` s hlavičkou Origin z trusted domains (produkční adresa, záložně localhost), takže hash hesla počítá sám Neon Auth. Demo e-maily projdou kontrolou `ALLOWED_EMAILS` i webhookem natvrdo. Kdyby Neon Auth vyžadoval ověření e-mailu, demo e-maily se v `neon_auth.user` označí jako ověřené.
+- Server (`app/api/auth/[...path]`) přeloží jméno na skrytý technický e-mail (`demo@architipy-demo.cz`) a skutečné heslo z env `DEMO_PASSWORD`. Demo účet má přístup do administrace natvrdo v kódu (`isAdmin` v `lib/auth.ts`), bez `ADMIN_EMAILS`. V appce se místo e-mailu ukazuje jeho jméno (`displayName`).
+- Účty se zakládají samy, idempotentně (`lib/demo-bootstrap.ts`): při produkčním buildu (`scripts/demo-accounts.mjs` po migracích a seedu) a pojistkou při prvním přihlášení demo účtu, pokud ještě neexistuje. Používá oficiální endpoint Neon Auth `sign-up/email` s hlavičkou Origin z trusted domains (produkční adresa, záložně localhost), takže hash hesla počítá sám Neon Auth. Demo e-maily projdou kontrolou `ALLOWED_EMAILS` i webhookem natvrdo. Kdyby Neon Auth vyžadoval ověření e-mailu, demo e-maily se v `neon_auth.user` označí jako ověřené; zároveň se tam srovná zobrazované jméno.
 - Ukázková data (`seed.sql`) se nahrají samy při produkčním buildu (`scripts/seed.mjs`, `ON CONFLICT DO NOTHING`).
 
 ## Spuštění

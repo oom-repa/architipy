@@ -12,7 +12,7 @@ import { DEMO_ACCOUNTS } from "./demo-account.ts";
  * povolené natvrdo). Existující účet (`USER_ALREADY_EXISTS`) = hotovo, volání je idempotentní.
  *
  * Kdyby byla v Neon Auth zapnutá „Verify email at signup“, označí se demo e-maily jako ověřené
- * přímo v `neon_auth.user` (best effort přes DATABASE_URL).
+ * přímo v `neon_auth.user` a srovná se zobrazované jméno (best effort přes DATABASE_URL).
  *
  * Volá se při buildu (scripts/demo-accounts.mjs) a pojistkou při prvním přihlášení demo účtu
  * (app/api/auth/[...path]/route.ts).
@@ -68,16 +68,25 @@ export async function signUpDemoAccount(
   return "failed";
 }
 
-/** Označí demo e-maily v neon_auth.user jako ověřené (kdyby Neon Auth ověření vyžadoval). Chyby jen zaloguje. */
-export async function markDemoEmailsVerified(databaseUrl: string | undefined, emails: string[], log: Log = () => {}) {
-  if (!databaseUrl || emails.length === 0) return;
+/**
+ * Označí demo e-maily v neon_auth.user jako ověřené (kdyby Neon Auth ověření vyžadoval) a srovná
+ * zobrazované jméno s lib/demo-account.ts (dříve založený účet mohl mít jiné). Chyby jen zaloguje.
+ */
+export async function markDemoEmailsVerified(databaseUrl: string | undefined, accounts: readonly DemoIdentity[], log: Log = () => {}) {
+  if (!databaseUrl || accounts.length === 0) return;
   const client = new pg.Client({ connectionString: databaseUrl });
   try {
     await client.connect();
     await client.query(
       `UPDATE neon_auth."user" SET "emailVerified" = true WHERE lower(email) = ANY($1::text[]) AND "emailVerified" IS NOT TRUE`,
-      [emails.map((e) => e.toLowerCase())],
+      [accounts.map((a) => a.email.toLowerCase())],
     );
+    for (const account of accounts) {
+      await client.query(`UPDATE neon_auth."user" SET name = $2 WHERE lower(email) = $1 AND name IS DISTINCT FROM $2`, [
+        account.email.toLowerCase(),
+        account.name,
+      ]);
+    }
   } catch (error) {
     log(`demo účty: označení e-mailů jako ověřených se nepovedlo: ${String(error)}`);
   } finally {
@@ -104,10 +113,6 @@ export async function ensureDemoAccounts(options: {
   for (const account of accounts) {
     results[account.email] = await signUpDemoAccount(baseUrl, account, password, origins, fetchImpl, log);
   }
-  await markDemoEmailsVerified(
-    databaseUrl,
-    accounts.map((a) => a.email),
-    log,
-  );
+  await markDemoEmailsVerified(databaseUrl, accounts, log);
   return results;
 }

@@ -1,4 +1,4 @@
--- Fiktivní ukázkové poptávky pro demo účet (demo1 / demo), ať administrace není prázdná:
+-- Fiktivní poptávky klientů architektky Marie Návrhové pro demo účet (architektka.marie / demo), ať administrace není prázdná:
 -- různé stavy, kanály, spokojenost i koupené mininávrhy (tržby). Nahrává se sám při produkčním
 -- buildu (scripts/seed.mjs), opakovaně bez duplicit díky ON CONFLICT.
 INSERT INTO leads (id, created_at, product, status, channel, name, email, phone, space_type, problem_description, location_area, preferred_times, notes, satisfaction, bought_mininavrh)

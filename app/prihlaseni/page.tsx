@@ -4,7 +4,7 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { DEMO_ACCOUNTS, DEMO_INPUT_PASSWORD } from "@/lib/demo-account";
 
-// Přihlášení pro admina a demo účty (demo1 / demo …); demo účty se zakládají samy.
+// Přihlášení pro admina a demo účty (např. architektka.marie / demo); demo účty se zakládají samy.
 export default function SignInPage() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -21,7 +21,7 @@ export default function SignInPage() {
     setError("");
     try {
       // @neon/auth při špatném hesle výjimku vyhazuje, jindy ji vrací v `error`.
-      // Demo jméno / heslo (např. „demo1“ / „demo“) přeloží na demo účet server (lib/demo-account.ts).
+      // Demo jméno / heslo (např. „architektka.marie“ / „demo“) přeloží na demo účet server (lib/demo-account.ts).
       const { error } = await authClient.signIn.email({ email, password });
       if (error) throw error;
       window.location.replace("/admin");
@@ -72,11 +72,11 @@ export default function SignInPage() {
           {DEMO_ACCOUNTS.map((account) => (
             <li key={account.login} className="card p-4">
               <button type="button" disabled={pending} onClick={() => signIn(account.login, DEMO_INPUT_PASSWORD)} className="btn w-full">
-                Vyzkoušet jako {account.role.toLowerCase()}
+                Vyzkoušet jako {account.label.toLowerCase()}
               </button>
               <p className="mt-2 text-sm text-muted">
                 <strong>
-                  {account.login} – {account.role.toLowerCase()}
+                  {account.label} – {account.login}
                 </strong>
                 , heslo {DEMO_INPUT_PASSWORD}. {account.description}
               </p>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { and, desc, eq, type SQL } from "drizzle-orm";
 import { SignOutButton } from "@/components/sign-out-button";
 import { requireAdmin } from "@/lib/auth";
+import { displayName } from "@/lib/demo-account";
 import { db } from "@/lib/db";
 import { formatPercent, summarize } from "@/lib/metrics";
 import { formatPrice, PRODUCTS, STATUSES, STATUS_IDS, type Status } from "@/lib/products";
@@ -35,7 +36,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <h1 className="mt-2 font-serif text-3xl tracking-tight">Poptávky</h1>
         </div>
         <div className="flex gap-4 text-sm text-muted">
-          <span>{user.email}</span>
+          <span>{displayName(user)}</span>
           <SignOutButton />
         </div>
       </div>
