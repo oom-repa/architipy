@@ -4,9 +4,10 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { requireAdmin } from "@/lib/auth";
 import { displayName } from "@/lib/demo-account";
 import { db } from "@/lib/db";
+import { FEEDBACK_KINDS, PREP_WISH_QUESTION } from "@/lib/feedback-format";
 import { formatPercent, summarize } from "@/lib/metrics";
 import { formatPrice, PRODUCTS, STATUSES, STATUS_IDS, type Status } from "@/lib/products";
-import { leads, type Lead } from "@/lib/schema";
+import { feedback, leads, type Lead } from "@/lib/schema";
 import { photoUrl } from "@/lib/storage";
 import { updateLead } from "./actions";
 
@@ -27,6 +28,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const shown = where.length
     ? await db().select().from(leads).where(and(...where)).orderBy(desc(leads.createdAt))
     : all;
+
+  const recentFeedback = await db().select().from(feedback).orderBy(desc(feedback.createdAt)).limit(20);
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-10">
@@ -131,6 +134,28 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <LeadCard key={lead.id} lead={lead} />
         ))}
       </ul>
+
+      <section className="mt-12">
+        <h2 className="font-serif text-2xl tracking-tight">Zpětná vazba</h2>
+        <p className="mt-1 text-sm text-muted">Posledních 20 zpráv z tlačítka a z otázky po odeslání poptávky.</p>
+        <ul className="mt-4 space-y-2">
+          {recentFeedback.map((f) => (
+            <li key={f.id} className="card p-4 text-sm">
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+                <span className="font-medium text-ink">{FEEDBACK_KINDS[f.kind] ?? f.kind}</span>
+                {f.rating && <span>{f.rating === "nahoru" ? "👍" : "👎"}</span>}
+                <span>kanál: {f.channel ?? "–"}</span>
+                {f.od && <span>od: {f.od}</span>}
+                {f.who && <span>kdo: {f.who}</span>}
+                <span>{f.createdAt.toLocaleString("cs-CZ", { timeZone: "Europe/Prague" })}</span>
+              </div>
+              {f.question && <p className="mt-1 text-xs text-muted">{f.question}</p>}
+              {f.message && <p className="mt-1 whitespace-pre-line">{f.message}</p>}
+            </li>
+          ))}
+          {recentFeedback.length === 0 && <li className="text-sm text-muted">Zatím žádná zpětná vazba.</li>}
+        </ul>
+      </section>
     </div>
   );
 }
@@ -222,6 +247,18 @@ async function LeadCard({ lead }: { lead: Lead }) {
           <label className="label text-xs">Interní poznámka</label>
           <textarea name="notes" rows={2} defaultValue={lead.notes ?? ""} className="input text-sm" />
         </div>
+        {lead.status === "probehlo" && (
+          <div className="sm:col-span-4">
+            <label className="label text-xs">{PREP_WISH_QUESTION}</label>
+            <textarea
+              name="prepWish"
+              rows={2}
+              defaultValue={lead.prepWish ?? ""}
+              placeholder="Např. rozměry místnosti, fotky oken, rozpočet…"
+              className="input text-sm"
+            />
+          </div>
+        )}
       </form>
     </li>
   );
