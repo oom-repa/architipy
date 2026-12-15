@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { and, desc, eq, type SQL } from "drizzle-orm";
 import { SignOutButton } from "@/components/sign-out-button";
 import { requireAdmin } from "@/lib/auth";
@@ -40,6 +41,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
         <div className="flex gap-4 text-sm text-muted">
           <span>{displayName(user)}</span>
+          <Link href="/o-demu" className="hover:text-ink">
+            O tomto demu
+          </Link>
           <SignOutButton />
         </div>
       </div>

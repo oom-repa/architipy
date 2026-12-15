@@ -50,11 +50,43 @@ Klienti: běžní lidé řešící bydlení. Nabídka: architekti, v pilotu jedn
 - Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
 - Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
+## Demo
+
+Stejný text je v appce na stránce `/o-demu` („O tomto demu“, odkaz z přihlašovací stránky, z administrace a z patičky).
+
+**K čemu aplikace slouží.** Architipy je web, kde si lidé domluví krátkou osobní konzultaci s architektkou – nad rozmístěním nábytku, dispozicí nebo drobnou rekonstrukcí. Architektka v administraci vidí poptávky a hlavně to, ze kterého kanálu přišly, takže pilot ukáže, odkud se dají klienti získat. Platba i domluva termínu probíhají mimo aplikaci.
+
+**Role.**
+- Klient (zákazník) – bez přihlášení: úvodní stránka s nabídkou, objednávka, potvrzení.
+- Architektka Marie (`architektka.marie` / `demo`) – provozuje službu: administrace s poptávkami jejích klientů, kanály a tržbami.
+
+**Co opravdu funguje.**
+- Úvodní stránka s nabídkou obou služeb a zachycením kanálu z adresy (`?ref=`, `utm_source`, `utm_campaign`) – kanál se uloží k poptávce, bez parametru `direct`.
+- Objednávkový formulář: výběr služby, kontakt, popis problému, oblast, termíny a až 3 fotky. Poptávka se opravdu uloží do databáze.
+- Administrace architektky: souhrn (poptávky, konverze, spokojenost, mininávrhy), rozpad podle kanálů, filtr podle stavu a kanálu.
+- Úprava poptávky: stav, interní poznámka, spokojenost 1–10, „koupil mininávrh“ a poznatek po schůzce.
+- Zpětná vazba tlačítkem vpravo dole na každé stránce – ukládá se a je vidět dole v administraci.
+
+**Co je simulované nebo chybí.**
+- Všechny poptávky, jména, e-maily a telefony v demu jsou vymyšlené.
+- Platba neprobíhá – v reálném provozu se platí mimo aplikaci. „Tržby“ v administraci se jen dopočítávají z ceníku u proběhlých schůzek.
+- Žádné e-maily ani SMS se neposílají – architektka se klientovi ozve sama, mimo aplikaci.
+- Klient nemá účet – objednává bez přihlášení. Přihlašuje se jen architektka.
+- V pilotu je jedna architektka, poptávky se nepřiřazují mezi více architektů.
+- Záměrně chybí: chat s klientem, nahrávání výstupů, hodnocení architektů, vyhledávání.
+
+**Jak demo předvést za pět minut.**
+1. Otevřete úvodní stránku s kanálem v adrese, např. `/?ref=ukazka`, a ukažte nabídku obou služeb.
+2. Klikněte na „Domluvit konzultaci“, vyplňte formulář (klidně s fotkou) a odešlete – zobrazí se potvrzení.
+3. Přes „Vyzkoušet demo“ v hlavičce se přihlaste tlačítkem „Vyzkoušet jako architektka marie“.
+4. V administraci je nová poptávka nahoře s kanálem `ukazka`. Změňte stav na „Proběhlo“, doplňte spokojenost a „koupil mininávrh“ a uložte – souhrn i tabulka kanálů se přepočítají.
+
 ## Jak to funguje
 
 - `/` – landing s nabídkou. Parametr `?ref=`, `utm_source` nebo `utm_campaign` uloží `proxy.ts` do cookie (30 dní).
 - `/objednat` – poptávka (výběr služby, kontakt, popis, až 3 fotky zmenšené v prohlížeči). Server action `app/objednat/actions.ts` uloží lead s kanálem z cookie (jinak `direct`).
 - `/hotovo` – potvrzení. Žádný e-mail se neposílá.
+- `/o-demu` – „O tomto demu“: co je funkční, co simulované a postup ukázky (text jako sekce Demo výše).
 - `/admin` – po přihlášení (`/prihlaseni`): metriky, rozpad podle kanálu, filtr, úprava stavu, poznámky, spokojenosti a „koupil mininávrh“; u proběhlé schůzky pole „Co by příště pomohlo vědět předem?“ a dole posledních 20 zpětných vazeb.
 - Zpětná vazba: tlačítko vpravo dole na každé stránce (Chyba / Nápad / Dojem, diktování, nepovinné „Kdo jste“), na `/hotovo` otázka „Co vás málem odradilo?“ (palec + věta, jednou za návštěvu). `POST /api/feedback` uloží do tabulky `feedback` s kanálem z cookie, poptávkou, účtem, rolí, verzí (commit), prohlížečem, oknem a poslední chybou z konzole; s `FEEDBACK_GITHUB_TOKEN` založí i issue v `FEEDBACK_GITHUB_REPO` (výchozí `oom-repa/zpetna-vazba`) se štítkem `architipy`. Osobní odkaz `?od=jmeno` se uloží do cookie a přidá ke zpětné vazbě.
 

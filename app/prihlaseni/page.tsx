@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { DEMO_ACCOUNTS, DEMO_INPUT_PASSWORD } from "@/lib/demo-account";
@@ -66,7 +67,10 @@ export default function SignInPage() {
       <section className="mt-10 border-t border-line pt-6">
         <h2 className="font-semibold">Vyzkoušet demo</h2>
         <p className="mt-1 text-sm text-muted">
-          Každá role má vlastní demo účet s ukázkovými daty. Heslo je u všech <strong>{DEMO_INPUT_PASSWORD}</strong>.
+          Každá role má vlastní demo účet s ukázkovými daty. Heslo je u všech <strong>{DEMO_INPUT_PASSWORD}</strong>.{" "}
+          <Link href="/o-demu" className="underline hover:text-accent">
+            Co demo umí a jak ho předvést
+          </Link>
         </p>
         <ul className="mt-4 space-y-3">
           {DEMO_ACCOUNTS.map((account) => (

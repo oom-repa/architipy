@@ -39,6 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/prihlaseni" className="hover:text-accent">
                 Vyzkoušet demo
               </Link>
+              <Link href="/o-demu" className="hover:text-accent">
+                O tomto demu
+              </Link>
             </span>
           </div>
         </footer>
