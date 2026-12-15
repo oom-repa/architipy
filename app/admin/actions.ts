@@ -2,12 +2,18 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import pg from "pg";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { demoOrigins, ensureDemoAccounts } from "@/lib/demo-bootstrap";
+import { resetDemoData } from "@/lib/demo-reset";
 import { saveFeedback } from "@/lib/feedback";
 import { PREP_WISH_QUESTION } from "@/lib/feedback-format";
 import { STATUS_IDS, type Status } from "@/lib/products";
 import { leads } from "@/lib/schema";
+import { deletePhotos } from "@/lib/storage";
 
 /** Úprava leadu adminem: stav, poznámka, spokojenost, koupil mininávrh, poznatek po schůzce. */
 export async function updateLead(form: FormData) {
@@ -39,4 +45,36 @@ export async function updateLead(form: FormData) {
   }
 
   revalidatePath("/admin");
+}
+
+/**
+ * „Přegenerovat demo data“: smaže všechny poptávky a nahraje výchozí sadu (data relativně k dnešku),
+ * pak idempotentně dozaloží demo účty všech rolí a uklidí fotky smazaných poptávek.
+ */
+export async function regenerateDemoData() {
+  await requireAdmin();
+
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  let result;
+  try {
+    result = await resetDemoData(client);
+  } finally {
+    await client.end().catch(() => {});
+  }
+
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const proto = requestHeaders.get("x-forwarded-proto") ?? "https";
+  await ensureDemoAccounts({
+    baseUrl: process.env.NEON_AUTH_BASE_URL,
+    password: process.env.DEMO_PASSWORD,
+    databaseUrl: process.env.DATABASE_URL,
+    origins: demoOrigins(process.env, requestHeaders.get("origin") ?? (host ? `${proto}://${host}` : undefined)),
+    log: (message) => console.warn(message),
+  });
+  if (result.photoKeys.length > 0) await deletePhotos(result.photoKeys);
+
+  revalidatePath("/admin");
+  redirect(`/admin?obnoveno=${result.inserted}`);
 }

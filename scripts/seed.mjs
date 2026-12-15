@@ -1,6 +1,7 @@
-// Nahraje seed.sql (fiktivní ukázková data pro demo účty), idempotentně (ON CONFLICT DO NOTHING).
+// Nahraje výchozí demo data (lib/demo-data.ts – fiktivní poptávky pro demo účet), idempotentně:
+// chybějící doplní (ON CONFLICT DO NOTHING), změněné nepřepisuje. Úplný návrat do výchozího stavu
+// dělá tlačítko „Přegenerovat demo data“ v administraci.
 // Na Vercelu běží samo při produkčním buildu po migracích (npm run vercel-build); preview deploye databázi nemění.
-import { readFile } from "node:fs/promises";
 import pg from "pg";
 
 if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
@@ -8,8 +9,10 @@ if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
   process.exit(0);
 }
 
+const { demoLeadsInsert } = await import("../lib/demo-data.ts");
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
-await client.query(await readFile(new URL("../seed.sql", import.meta.url), "utf8"));
+const { text, values } = demoLeadsInsert(new Date(), "skip");
+await client.query(text, values);
 await client.end();
 console.log("seed: hotovo");

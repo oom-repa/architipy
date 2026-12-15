@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { and, desc, eq, type SQL } from "drizzle-orm";
+import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
 import { SignOutButton } from "@/components/sign-out-button";
 import { requireAdmin } from "@/lib/auth";
 import { displayName } from "@/lib/demo-account";
@@ -13,11 +15,11 @@ import { updateLead } from "./actions";
 
 export const metadata: Metadata = { title: "Administrace – Architipy" };
 
-type Filters = { stav?: string; kanal?: string };
+type Filters = { stav?: string; kanal?: string; obnoveno?: string };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<Filters> }) {
   const user = await requireAdmin();
-  const { stav, kanal } = await searchParams;
+  const { stav, kanal, obnoveno } = await searchParams;
 
   const all = await db().select().from(leads).orderBy(desc(leads.createdAt));
   const stats = summarize(all);
@@ -40,9 +42,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
         <div className="flex gap-4 text-sm text-muted">
           <span>{displayName(user)}</span>
+          <Link href="/o-demu" className="hover:text-ink">
+            O tomto demu
+          </Link>
           <SignOutButton />
         </div>
       </div>
+
+      {obnoveno && (
+        <p className="card mt-6 border-accent p-4 text-sm" role="status">
+          Demo data jsou přegenerovaná – {obnoveno} výchozích poptávek s daty k dnešku a demo účty všech rolí.
+        </p>
+      )}
 
       <section className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <Stat label="Leadů celkem" value={String(stats.total)} />
@@ -155,6 +166,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           ))}
           {recentFeedback.length === 0 && <li className="text-sm text-muted">Zatím žádná zpětná vazba.</li>}
         </ul>
+      </section>
+
+      <section className="mt-12 border-t border-line pt-8">
+        <h2 className="font-serif text-2xl tracking-tight">Demo data</h2>
+        <p className="mt-1 max-w-2xl text-sm text-muted">
+          Po ukázce nebo testování vrátí demo do výchozího stavu: smaže všechny poptávky (i nově přidané a upravené),
+          nahraje znovu výchozí ukázkové poptávky s daty k dnešku a ověří demo účty všech rolí. Zpětná vazba zůstává.
+        </p>
+        <div className="mt-4">
+          <RegenerateDemoButton />
+        </div>
       </section>
     </div>
   );
