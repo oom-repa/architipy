@@ -14,5 +14,5 @@ COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 COPY --from=build /app/migrations ./migrations
 COPY --from=build /app/scripts ./scripts
-COPY --from=build /app/seed.sql ./seed.sql
+COPY --from=build /app/lib/demo-data.ts ./lib/demo-data.ts
 CMD ["sh", "-c", "node scripts/migrate.mjs && node scripts/seed.mjs && node server.js"]

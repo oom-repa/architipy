@@ -13,6 +13,7 @@ const WORKS = [
   "Administrace architektky: souhrn (poptávky, konverze, spokojenost, mininávrhy), rozpad podle kanálů, filtr podle stavu a kanálu.",
   "Úprava poptávky: stav, interní poznámka, spokojenost 1–10, „koupil mininávrh“ a poznatek po schůzce.",
   "Zpětná vazba tlačítkem vpravo dole na každé stránce – ukládá se a je vidět dole v administraci.",
+  "Přegenerování demo dat jedním tlačítkem dole v administraci – vrátí demo do výchozího stavu s daty k dnešku.",
 ];
 
 const SIMULATED = [
@@ -100,6 +101,7 @@ export default function AboutDemoPage() {
             V administraci je nová poptávka nahoře s kanálem „ukazka“. Změňte stav na „Proběhlo“, doplňte spokojenost a
             „koupil mininávrh“ a uložte – souhrn i tabulka kanálů se přepočítají.
           </li>
+          <li>Po ukázce dole v administraci klikněte na „Přegenerovat demo data“ – demo bude zase ve výchozím stavu.</li>
         </ol>
       </section>
 

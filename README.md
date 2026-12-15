@@ -66,6 +66,7 @@ Stejný text je v appce na stránce `/o-demu` („O tomto demu“, odkaz z přih
 - Administrace architektky: souhrn (poptávky, konverze, spokojenost, mininávrhy), rozpad podle kanálů, filtr podle stavu a kanálu.
 - Úprava poptávky: stav, interní poznámka, spokojenost 1–10, „koupil mininávrh“ a poznatek po schůzce.
 - Zpětná vazba tlačítkem vpravo dole na každé stránce – ukládá se a je vidět dole v administraci.
+- Přegenerování demo dat jedním tlačítkem dole v administraci – vrátí demo do výchozího stavu s daty k dnešku.
 
 **Co je simulované nebo chybí.**
 - Všechny poptávky, jména, e-maily a telefony v demu jsou vymyšlené.
@@ -80,6 +81,7 @@ Stejný text je v appce na stránce `/o-demu` („O tomto demu“, odkaz z přih
 2. Klikněte na „Domluvit konzultaci“, vyplňte formulář (klidně s fotkou) a odešlete – zobrazí se potvrzení.
 3. Přes „Vyzkoušet demo“ v hlavičce se přihlaste tlačítkem „Vyzkoušet jako architektka marie“.
 4. V administraci je nová poptávka nahoře s kanálem `ukazka`. Změňte stav na „Proběhlo“, doplňte spokojenost a „koupil mininávrh“ a uložte – souhrn i tabulka kanálů se přepočítají.
+5. Po ukázce dole v administraci klikněte na „Přegenerovat demo data“ – demo bude zase ve výchozím stavu.
 
 ## Jak to funguje
 
@@ -98,7 +100,7 @@ Stejný text je v appce na stránce `/o-demu` („O tomto demu“, odkaz z přih
 - `lib/schema.ts` + `migrations/NNN_*.sql` – tabulky `leads` a `feedback`; `scripts/migrate.mjs` migrace spouští (na Vercelu při produkčním buildu, po nich seed a demo účty)
 - `lib/storage.ts` – nahrání fotky a podepsané odkazy pro administraci
 - `lib/auth.ts` – Neon Auth (`requireAdmin()` v administraci)
-- `seed.sql` – dvanáct fiktivních poptávek pro demo (různé stavy a kanály), nahrává se při buildu
+- `lib/demo-data.ts` – dvanáct fiktivních poptávek pro demo (různé stavy a kanály, data relativně k dnešku), nahrává je seed při buildu; `lib/demo-reset.ts` – „Přegenerovat demo data“
 - `lib/demo-account.ts`, `lib/demo-bootstrap.ts` – demo účty a jejich automatické založení
 - `tests/` – `node --test`
 
@@ -108,13 +110,15 @@ Každá role, která se přihlašuje, má vlastní personalizovaný demo účet 
 
 | Jméno | Heslo | Role |
 | --- | --- | --- |
-| `architektka.marie` | `demo` | architektka / provozovatel – v appce „Ing. arch. Marie Návrhová“; administrace s poptávkami jejích klientů v různých stavech, kanály a tržbami (`seed.sql`) |
+| `architektka.marie` | `demo` | architektka / provozovatel – v appce „Ing. arch. Marie Návrhová“; administrace s poptávkami jejích klientů v různých stavech, kanály a tržbami (`lib/demo-data.ts`) |
 
 Klient se nepřihlašuje – jeho stranu jde projít bez účtu přes `/objednat`. Skryté aliasy (na stránce se neukazují): `provozovatel`, původní `demo` a `demo1`, všechny s heslem `demo`.
 
 - Server (`app/api/auth/[...path]`) přeloží jméno na skrytý technický e-mail (`demo@architipy-demo.cz`) a skutečné heslo z env `DEMO_PASSWORD`. Demo účet má přístup do administrace natvrdo v kódu (`isAdmin` v `lib/auth.ts`), bez `ADMIN_EMAILS`. V appce se místo e-mailu ukazuje jeho jméno (`displayName`).
 - Účty se zakládají samy, idempotentně (`lib/demo-bootstrap.ts`): při produkčním buildu (`scripts/demo-accounts.mjs` po migracích a seedu) a pojistkou při prvním přihlášení demo účtu, pokud ještě neexistuje. Používá oficiální endpoint Neon Auth `sign-up/email` s hlavičkou Origin z trusted domains (produkční adresa, záložně localhost), takže hash hesla počítá sám Neon Auth. Demo e-maily projdou kontrolou `ALLOWED_EMAILS` i webhookem natvrdo. Kdyby Neon Auth vyžadoval ověření e-mailu, demo e-maily se v `neon_auth.user` označí jako ověřené; zároveň se tam srovná zobrazované jméno.
-- Ukázková data (`seed.sql`) se nahrají samy při produkčním buildu (`scripts/seed.mjs`, `ON CONFLICT DO NOTHING`).
+- Ukázková data (`lib/demo-data.ts`) se nahrají samy při produkčním buildu (`scripts/seed.mjs`, jen doplní chybějící – `ON CONFLICT DO NOTHING`).
+- **Přegenerovat demo data** – tlačítko dole v administraci (po potvrzení): v jedné transakci smaže všechny poptávky, nahraje výchozí sadu s daty relativně k dnešku, idempotentně dozaloží demo účty všech rolí a smaže fotky smazaných poptávek. Zpětná vazba (tabulka `feedback`) zůstává. Výchozí sada nesmí obsahovat testovací zbytky – hlídá `tests/demo-data.test.ts`.
+- Automatické testy (`npm test`) databázi nepoužívají, takže v demo datech nic nezanechají.
 
 ## Spuštění
 
