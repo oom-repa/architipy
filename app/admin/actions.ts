@@ -5,14 +5,16 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import pg from "pg";
+import { parseAmount } from "@/lib/acquisition";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { demoOrigins, ensureDemoAccounts } from "@/lib/demo-bootstrap";
+import { resetDemoAcquisition } from "@/lib/acquisition-demo";
 import { resetDemoData } from "@/lib/demo-reset";
 import { saveFeedback } from "@/lib/feedback";
 import { PREP_WISH_QUESTION } from "@/lib/feedback-format";
 import { STATUS_IDS, type Status } from "@/lib/products";
-import { leads } from "@/lib/schema";
+import { acquisitionSettings, channelCosts, leads } from "@/lib/schema";
 import { deletePhotos } from "@/lib/storage";
 
 /** Úprava leadu adminem: stav, poznámka, spokojenost, koupil mininávrh, poznatek po schůzce. */
@@ -47,6 +49,23 @@ export async function updateLead(form: FormData) {
   revalidatePath("/admin");
 }
 
+/** Náklady na kanály a hranice CAC z administrace; prázdné pole = údaj se smaže. */
+export async function saveAcquisition(form: FormData) {
+  await requireAdmin();
+  const cacLimit = parseAmount(form.get("cacLimit"));
+  await db().transaction(async (tx) => {
+    await tx.insert(acquisitionSettings).values({ cacLimit }).onConflictDoUpdate({ target: acquisitionSettings.id, set: { cacLimit } });
+    for (const [key, value] of form.entries()) {
+      if (!key.startsWith("cost:")) continue;
+      const channel = key.slice(5, 69);
+      const cost = parseAmount(value);
+      if (cost) await tx.insert(channelCosts).values({ channel, cost }).onConflictDoUpdate({ target: channelCosts.channel, set: { cost } });
+      else await tx.delete(channelCosts).where(eq(channelCosts.channel, channel));
+    }
+  });
+  revalidatePath("/admin");
+}
+
 /**
  * „Přegenerovat demo data“: smaže všechny poptávky a nahraje výchozí sadu (data relativně k dnešku),
  * pak idempotentně dozaloží demo účty všech rolí a uklidí fotky smazaných poptávek.
@@ -59,6 +78,7 @@ export async function regenerateDemoData() {
   let result;
   try {
     result = await resetDemoData(client);
+    await resetDemoAcquisition((sql, params) => client.query(sql, params));
   } finally {
     await client.end().catch(() => {});
   }

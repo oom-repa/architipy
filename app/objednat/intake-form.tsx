@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useTransition } from "react";
 import { PRODUCTS, PRODUCT_IDS, SPACE_TYPES, formatPrice, type ProductId } from "@/lib/products";
 import { submitLead } from "./actions";
@@ -101,6 +102,16 @@ export function IntakeForm({ defaultProduct }: { defaultProduct: ProductId }) {
           className="block w-full text-sm text-muted file:mr-4 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-medium file:text-white"
         />
       </div>
+
+      <label className="flex gap-3 text-sm">
+        <input type="checkbox" name="consent" value="ano" required className="mt-1 accent-accent" />
+        <span>
+          Souhlasím se zpracováním kontaktních údajů, popisu a fotek prostoru, aby se mi architektka mohla ozvat a domluvit schůzku.{" "}
+          <Link href="/zpracovani-udaju" target="_blank" className="underline hover:text-accent">
+            Jak s údaji zacházíme
+          </Link>
+        </span>
+      </label>
 
       {error && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 

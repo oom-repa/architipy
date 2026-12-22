@@ -3,6 +3,8 @@ import Link from "next/link";
 import { and, desc, eq, type SQL } from "drizzle-orm";
 import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
 import { SignOutButton } from "@/components/sign-out-button";
+import { withAcquisition } from "@/lib/acquisition";
+import { loadAcquisition } from "@/lib/acquisition-db";
 import { requireAdmin } from "@/lib/auth";
 import { displayName } from "@/lib/demo-account";
 import { db } from "@/lib/db";
@@ -11,7 +13,7 @@ import { formatPercent, summarize } from "@/lib/metrics";
 import { formatPrice, PRODUCTS, STATUSES, STATUS_IDS, type Status } from "@/lib/products";
 import { feedback, leads, type Lead } from "@/lib/schema";
 import { photoUrl } from "@/lib/storage";
-import { updateLead } from "./actions";
+import { saveAcquisition, updateLead } from "./actions";
 
 export const metadata: Metadata = { title: "Administrace – Architipy" };
 
@@ -23,6 +25,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   const all = await db().select().from(leads).orderBy(desc(leads.createdAt));
   const stats = summarize(all);
+  const acquisition = await loadAcquisition();
+  const channels = withAcquisition(stats.channels, acquisition, { total: 0, done: 0, revenue: 0 });
 
   const where: SQL[] = [];
   if (stav && STATUS_IDS.includes(stav as Status)) where.push(eq(leads.status, stav as Status));
@@ -70,41 +74,90 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         />
       </section>
 
-      <section className="card mt-4 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-left text-muted">
-            <tr className="border-b border-line">
-              <th className="px-4 py-3 font-medium">Kanál</th>
-              <th className="px-4 py-3 text-right font-medium">Leadů</th>
-              <th className="px-4 py-3 text-right font-medium">Proběhlo</th>
-              <th className="px-4 py-3 text-right font-medium">Konverze</th>
-              <th className="px-4 py-3 text-right font-medium">Tržby</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stats.channels.map((c) => (
-              <tr key={c.channel} className="border-b border-line last:border-0">
-                <td className="px-4 py-2.5">
-                  <a href={`/admin?kanal=${encodeURIComponent(c.channel)}`} className="font-medium hover:text-accent">
-                    {c.channel}
-                  </a>
-                </td>
-                <td className="px-4 py-2.5 text-right">{c.total}</td>
-                <td className="px-4 py-2.5 text-right">{c.done}</td>
-                <td className="px-4 py-2.5 text-right">{formatPercent(c.total ? c.done / c.total : null)}</td>
-                <td className="px-4 py-2.5 text-right whitespace-nowrap">{formatPrice(c.revenue)}</td>
+      <form action={saveAcquisition} className="card mt-4">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-muted">
+              <tr className="border-b border-line">
+                <th className="px-3 py-3 font-medium">Kanál</th>
+                <th className="px-3 py-3 text-right font-medium">Návštěv</th>
+                <th className="px-3 py-3 text-right font-medium">Leadů</th>
+                <th className="px-3 py-3 text-right font-medium">Návštěva → lead</th>
+                <th className="px-3 py-3 text-right font-medium">Proběhlo</th>
+                <th className="px-3 py-3 text-right font-medium">Lead → proběhlo</th>
+                <th className="px-3 py-3 text-right font-medium">Tržby</th>
+                <th className="px-3 py-3 text-right font-medium">Náklad (Kč)</th>
+                <th className="px-3 py-3 text-right font-medium">CAC</th>
               </tr>
-            ))}
-            {stats.channels.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-muted">
-                  Zatím žádné poptávky.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </section>
+            </thead>
+            <tbody>
+              {channels.map((c) => (
+                <tr key={c.channel} className="border-b border-line last:border-0">
+                  <td className="px-3 py-2.5">
+                    <a href={`/admin?kanal=${encodeURIComponent(c.channel)}`} className="font-medium hover:text-accent">
+                      {c.channel}
+                    </a>
+                  </td>
+                  <td className="px-3 py-2.5 text-right whitespace-nowrap">{c.visits}</td>
+                  <td className="px-3 py-2.5 text-right whitespace-nowrap">{c.total}</td>
+                  <td className="px-3 py-2.5 text-right whitespace-nowrap">{formatPercent(c.visitConversion)}</td>
+                  <td className="px-3 py-2.5 text-right whitespace-nowrap">{c.done}</td>
+                  <td className="px-3 py-2.5 text-right whitespace-nowrap">{formatPercent(c.total ? c.done / c.total : null)}</td>
+                  <td className="px-3 py-2.5 text-right whitespace-nowrap">{formatPrice(c.revenue)}</td>
+                  <td className="px-3 py-1.5 text-right">
+                    <input
+                      key={c.cost}
+                      name={`cost:${c.channel}`}
+                      inputMode="numeric"
+                      defaultValue={c.cost || ""}
+                      aria-label={`Náklad na kanál ${c.channel} v Kč`}
+                      className="input w-24 px-2 py-1 text-right text-sm"
+                    />
+                  </td>
+                  <td
+                    className={`px-3 py-2.5 text-right font-medium whitespace-nowrap ${
+                      c.underLimit == null ? "" : c.underLimit ? "text-green-700" : "text-red-700"
+                    }`}
+                  >
+                    {c.cac == null ? "–" : formatPrice(c.cac)}
+                    {c.underLimit != null && <span className="block text-xs">{c.underLimit ? "pod hranicí" : "nad hranicí"}</span>}
+                  </td>
+                </tr>
+              ))}
+              {channels.length === 0 && (
+                <tr>
+                  <td colSpan={9} className="px-4 py-6 text-center text-muted">
+                    Zatím žádné návštěvy ani poptávky.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex flex-wrap items-end gap-3 border-t border-line p-4">
+          <div>
+            <label htmlFor="cacLimit" className="label text-xs">
+              Hranice CAC (Kč)
+            </label>
+            <input
+              key={acquisition.cacLimit}
+              id="cacLimit"
+              name="cacLimit"
+              inputMode="numeric"
+              defaultValue={acquisition.cacLimit ?? ""}
+              className="input w-32 py-2 text-sm"
+            />
+          </div>
+          <button disabled={!acquisition.available} className="btn">
+            Uložit náklady
+          </button>
+          <p className="flex-1 text-xs text-muted">
+            {acquisition.available
+              ? "CAC = náklad na kanál ÷ počet proběhlých. Návštěvy se počítají na úvodní stránce, jednou za návštěvu."
+              : "Tabulky pro návštěvy a náklady na tomhle prostředí zatím nejsou (migrace proběhne při produkčním nasazení)."}
+          </p>
+        </div>
+      </form>
 
       <form className="mt-10 flex flex-wrap items-end gap-3">
         <div>
@@ -194,6 +247,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 
 async function LeadCard({ lead }: { lead: Lead }) {
   const photos = await Promise.all(lead.photoUrls.map(photoUrl));
+  // Výběry mají `key`: po uložení se formulář resetuje a bez něj by ukázaly hodnotu z prvního vykreslení.
   const bought = lead.boughtMininavrh == null ? "" : lead.boughtMininavrh ? "ano" : "ne";
 
   return (
@@ -235,7 +289,7 @@ async function LeadCard({ lead }: { lead: Lead }) {
         <input type="hidden" name="id" value={lead.id} />
         <div>
           <label className="label text-xs">Stav</label>
-          <select name="status" defaultValue={lead.status} className="input py-2 text-sm">
+          <select key={lead.status} name="status" defaultValue={lead.status} className="input py-2 text-sm">
             {STATUS_IDS.map((s) => (
               <option key={s} value={s}>
                 {STATUSES[s]}
@@ -256,7 +310,7 @@ async function LeadCard({ lead }: { lead: Lead }) {
         </div>
         <div>
           <label className="label text-xs">Koupil mininávrh?</label>
-          <select name="boughtMininavrh" defaultValue={bought} className="input py-2 text-sm">
+          <select key={bought} name="boughtMininavrh" defaultValue={bought} className="input py-2 text-sm">
             <option value="">Nevyplněno</option>
             <option value="ano">Ano</option>
             <option value="ne">Ne</option>

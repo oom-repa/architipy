@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { FeedbackKind } from "./feedback-format";
 import type { ProductId, Status } from "./products";
 
@@ -50,3 +50,19 @@ export const feedback = pgTable("feedback", {
 });
 
 export type Feedback = typeof feedback.$inferSelect;
+
+export const channelVisits = pgTable(
+  "channel_visits",
+  { day: date("day").notNull(), channel: text("channel").notNull(), visits: integer("visits").notNull().default(0) },
+  (t) => [primaryKey({ columns: [t.day, t.channel] })],
+);
+
+export const channelCosts = pgTable("channel_costs", {
+  channel: text("channel").primaryKey(),
+  cost: integer("cost").notNull(),
+});
+
+export const acquisitionSettings = pgTable("acquisition_settings", {
+  id: boolean("id").primaryKey().default(true),
+  cacLimit: integer("cac_limit"),
+});
