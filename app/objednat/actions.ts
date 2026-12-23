@@ -19,6 +19,7 @@ export async function submitLead(_prev: string | null, form: FormData): Promise<
   if (!PRODUCT_IDS.includes(product)) return "Vyberte prosím službu.";
   if (REQUIRED.some((key) => !value(key))) return "Vyplňte prosím všechna povinná pole.";
   if (!value("email").includes("@")) return "Zkontrolujte prosím e-mail.";
+  if (value("consent") !== "ano") return "Bez souhlasu se zpracováním údajů poptávku nemůžeme přijmout.";
 
   // Fotky jsou volitelné: když nahrání selže, poptávka se uloží i tak.
   const photos = form.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);

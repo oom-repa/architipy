@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
+import { currentUser, isAdmin } from "@/lib/auth";
 import { DEMO_ACCOUNTS, DEMO_INPUT_PASSWORD } from "@/lib/demo-account";
 
 export const metadata: Metadata = { title: "O tomto demu – Architipy" };
@@ -10,7 +12,7 @@ export const metadata: Metadata = { title: "O tomto demu – Architipy" };
 const WORKS = [
   "Úvodní stránka s nabídkou obou služeb a zachycením kanálu z adresy (?ref=, utm_source, utm_campaign) – kanál se uloží k poptávce, bez parametru „direct“.",
   "Objednávkový formulář: výběr služby, kontakt, popis problému, oblast, termíny a až 3 fotky. Poptávka se opravdu uloží do databáze.",
-  "Administrace architektky: souhrn (poptávky, konverze, spokojenost, mininávrhy), rozpad podle kanálů, filtr podle stavu a kanálu.",
+  "Administrace architektky: souhrn (poptávky, konverze, spokojenost, mininávrhy), rozpad podle kanálů s návštěvami, náklady a cenou získání zákazníka, filtr podle stavu a kanálu.",
   "Úprava poptávky: stav, interní poznámka, spokojenost 1–10, „koupil mininávrh“ a poznatek po schůzce.",
   "Zpětná vazba tlačítkem vpravo dole na každé stránce – ukládá se a je vidět dole v administraci.",
   "Přegenerování demo dat jedním tlačítkem dole v administraci – vrátí demo do výchozího stavu s daty k dnešku.",
@@ -25,7 +27,8 @@ const SIMULATED = [
   "Záměrně chybí: chat s klientem, nahrávání výstupů, hodnocení architektů, vyhledávání.",
 ];
 
-export default function AboutDemoPage() {
+export default async function AboutDemoPage() {
+  const user = await currentUser().catch(() => null);
   const architect = DEMO_ACCOUNTS[0];
   return (
     <div className="mx-auto max-w-3xl px-5 py-14">
@@ -101,8 +104,13 @@ export default function AboutDemoPage() {
             V administraci je nová poptávka nahoře s kanálem „ukazka“. Změňte stav na „Proběhlo“, doplňte spokojenost a
             „koupil mininávrh“ a uložte – souhrn i tabulka kanálů se přepočítají.
           </li>
-          <li>Po ukázce dole v administraci klikněte na „Přegenerovat demo data“ – demo bude zase ve výchozím stavu.</li>
+          <li>Po ukázce klikněte na „Přegenerovat demo data“ (tady nebo dole v administraci) – demo bude zase ve výchozím stavu.</li>
         </ol>
+        {isAdmin(user) && (
+          <div className="mt-4">
+            <RegenerateDemoButton />
+          </div>
+        )}
       </section>
 
       <div className="mt-12 flex flex-wrap gap-3">

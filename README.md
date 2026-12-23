@@ -88,6 +88,8 @@ Stejný text je v appce na stránce `/o-demu` („O tomto demu“, odkaz z přih
 - `/` – landing s nabídkou. Parametr `?ref=`, `utm_source` nebo `utm_campaign` uloží `proxy.ts` do cookie (30 dní).
 - `/objednat` – poptávka (výběr služby, kontakt, popis, až 3 fotky zmenšené v prohlížeči). Server action `app/objednat/actions.ts` uloží lead s kanálem z cookie (jinak `direct`).
 - `/hotovo` – potvrzení. Žádný e-mail se neposílá.
+- Formulář vyžaduje souhlas se zpracováním údajů, informace jsou na `/zpracovani-udaju`.
+- Akvizice podle kanálu (`lib/acquisition.ts`): `components/visit-counter.tsx` započítá návštěvu úvodní stránky (`POST /api/visit`, čítač po dnech), náklady a hranici CAC zadává admin v tabulce kanálů.
 - `/o-demu` – „O tomto demu“: co je funkční, co simulované a postup ukázky (text jako sekce Demo výše).
 - `/admin` – po přihlášení (`/prihlaseni`): metriky, rozpad podle kanálu, filtr, úprava stavu, poznámky, spokojenosti a „koupil mininávrh“; u proběhlé schůzky pole „Co by příště pomohlo vědět předem?“ a dole posledních 20 zpětných vazeb.
 - Zpětná vazba: tlačítko vpravo dole na každé stránce (Chyba / Nápad / Dojem, diktování, nepovinné „Kdo jste“), na `/hotovo` otázka „Co vás málem odradilo?“ (palec + věta, jednou za návštěvu). `POST /api/feedback` uloží do tabulky `feedback` s kanálem z cookie, poptávkou, účtem, rolí, verzí (commit), prohlížečem, oknem a poslední chybou z konzole; s `FEEDBACK_GITHUB_TOKEN` založí i issue v `FEEDBACK_GITHUB_REPO` (výchozí `oom-repa/zpetna-vazba`) se štítkem `architipy`. Osobní odkaz `?od=jmeno` se uloží do cookie a přidá ke zpětné vazbě.

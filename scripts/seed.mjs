@@ -14,5 +14,7 @@ const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 const { text, values } = demoLeadsInsert(new Date(), "skip");
 await client.query(text, values);
+const { resetDemoAcquisition } = await import("../lib/acquisition-demo.ts");
+await resetDemoAcquisition((sql, params) => client.query(sql, params), { onlyEmpty: true });
 await client.end();
 console.log("seed: hotovo");
