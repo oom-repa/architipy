@@ -10,9 +10,8 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-12 sm:py-16">
-      <p className="eyebrow">Poptávka</p>
-      <h1 className="mt-3 font-serif text-3xl tracking-tight sm:text-4xl">Domluvit konzultaci</h1>
-      <p className="mt-3 text-muted">
+      <h1 className="title">Domluvit konzultaci</h1>
+      <p className="mt-5 text-muted">
         Napište nám, s čím potřebujete pomoct. Architektka se vám ozve a domluvíte termín i místo schůzky.
       </p>
       <IntakeForm defaultProduct={product} />

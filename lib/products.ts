@@ -3,6 +3,7 @@
 export const PRODUCTS = {
   konzultace: {
     name: "Rychlá konzultace",
+    shortName: "Konzultace",
     price: 2500,
     tagline: "Osobní schůzka nad konkrétním problémem bydlení.",
     description:
@@ -11,6 +12,7 @@ export const PRODUCTS = {
   },
   mininavrh: {
     name: "Mininávrh",
+    shortName: "Mininávrh",
     price: 8500,
     tagline: "Jednoduché řešení dispozice nebo části bytu.",
     description:

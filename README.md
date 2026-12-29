@@ -65,10 +65,10 @@ Stejný text je v appce na stránce `/o-demu` („O tomto demu“, odkaz z přih
 **Co opravdu funguje.**
 - Úvodní stránka s nabídkou obou služeb a zachycením kanálu z adresy (`?ref=`, `utm_source`, `utm_campaign`) – kanál se uloží k poptávce, bez parametru `direct`.
 - Objednávkový formulář: výběr služby, kontakt, popis problému, oblast, termíny a až 3 fotky. Poptávka se opravdu uloží do databáze.
-- Administrace architektky: souhrn (poptávky, konverze, spokojenost, mininávrhy), rozpad podle kanálů, filtr podle stavu a kanálu.
+- Administrace architektky: souhrn (poptávky, konverze, spokojenost, mininávrhy), seznam poptávek s detailem a filtrem podle stavu a kanálu, na záložce „Kanály“ rozpad s návštěvami, náklady a cenou získání zákazníka.
 - Úprava poptávky: stav, interní poznámka, spokojenost 1–10, „koupil mininávrh“ a poznatek po schůzce.
-- Zpětná vazba tlačítkem vpravo dole na každé stránce – ukládá se a je vidět dole v administraci.
-- Přegenerování demo dat jedním tlačítkem dole v administraci – vrátí demo do výchozího stavu s daty k dnešku.
+- Zpětná vazba tlačítkem vpravo dole na každé stránce – ukládá se a je vidět v administraci na záložce „Zpětná vazba“.
+- Přegenerování demo dat jedním tlačítkem v administraci na záložce „Zpětná vazba“ – vrátí demo do výchozího stavu s daty k dnešku.
 
 **Co je simulované nebo chybí.**
 - Všechny poptávky, jména, e-maily a telefony v demu jsou vymyšlené.
@@ -82,8 +82,8 @@ Stejný text je v appce na stránce `/o-demu` („O tomto demu“, odkaz z přih
 1. Otevřete úvodní stránku s kanálem v adrese, např. `/?ref=ukazka`, a ukažte nabídku obou služeb.
 2. Klikněte na „Domluvit konzultaci“, vyplňte formulář (klidně s fotkou) a odešlete – zobrazí se potvrzení.
 3. Přes „Vyzkoušet demo“ v hlavičce se přihlaste tlačítkem „Vyzkoušet jako architektka marie“.
-4. V administraci je nová poptávka nahoře s kanálem `ukazka`. Změňte stav na „Proběhlo“, doplňte spokojenost a „koupil mininávrh“ a uložte – souhrn i tabulka kanálů se přepočítají.
-5. Po ukázce dole v administraci klikněte na „Přegenerovat demo data“ – demo bude zase ve výchozím stavu.
+4. V administraci je nová poptávka nahoře s kanálem `ukazka`. Změňte stav na „Proběhlo“, doplňte spokojenost a „koupil mininávrh“ a uložte – souhrn i záložka „Kanály“ se přepočítají.
+5. Po ukázce v administraci na záložce „Zpětná vazba“ klikněte na „Přegenerovat demo data“ – demo bude zase ve výchozím stavu.
 
 ## Jak to funguje
 
@@ -91,14 +91,16 @@ Stejný text je v appce na stránce `/o-demu` („O tomto demu“, odkaz z přih
 - `/objednat` – poptávka (výběr služby, kontakt, popis, až 3 fotky zmenšené v prohlížeči). Server action `app/objednat/actions.ts` uloží lead s kanálem z cookie (jinak `direct`).
 - `/hotovo` – potvrzení. Žádný e-mail se neposílá.
 - Formulář vyžaduje souhlas se zpracováním údajů, informace jsou na `/zpracovani-udaju`.
-- Akvizice podle kanálu (`lib/acquisition.ts`): `components/visit-counter.tsx` započítá návštěvu úvodní stránky (`POST /api/visit`, čítač po dnech), náklady a hranici CAC zadává admin v tabulce kanálů.
+- Akvizice podle kanálu (`lib/acquisition.ts`): `components/visit-counter.tsx` započítá návštěvu úvodní stránky (`POST /api/visit`, čítač po dnech), náklady a hranici CAC zadává admin na `/admin/kanaly`.
 - `/o-demu` – „O tomto demu“: co je funkční, co simulované a postup ukázky (text jako sekce Demo výše).
-- `/admin` – po přihlášení (`/prihlaseni`): metriky, rozpad podle kanálu, filtr, úprava stavu, poznámky, spokojenosti a „koupil mininávrh“; u proběhlé schůzky pole „Co by příště pomohlo vědět předem?“ a dole posledních 20 zpětných vazeb.
+- `/admin` – po přihlášení (`/prihlaseni`), tři záložky. Poptávky: metriky, filtr stavu a kanálu, tabulka a detail vybrané poptávky (`?stav=`, `?kanal=`, `?id=`) s úpravou stavu, poznámky, spokojenosti a „koupil mininávrh“, u proběhlé schůzky pole „Co by příště pomohlo vědět předem?“. `/admin/kanaly`: rozpad podle kanálu, náklady a hranice CAC. `/admin/zpetna-vazba`: posledních 20 zpětných vazeb a „Přegenerovat demo data“.
 - Zpětná vazba: tlačítko vpravo dole na každé stránce (Chyba / Nápad / Dojem, diktování, nepovinné „Kdo jste“), na `/hotovo` otázka „Co vás málem odradilo?“ (palec + věta, jednou za návštěvu). `POST /api/feedback` uloží do tabulky `feedback` s kanálem z cookie, poptávkou, účtem, rolí, verzí (commit), prohlížečem, oknem a poslední chybou z konzole; s `FEEDBACK_GITHUB_TOKEN` založí i issue v `FEEDBACK_GITHUB_REPO` (výchozí `oom-repa/zpetna-vazba`) se štítkem `architipy`. Osobní odkaz `?od=jmeno` se uloží do cookie a přidá ke zpětné vazbě.
 
 ## Struktura
 
 - `lib/products.ts` – nabídka, ceny, stavy a čtení kanálu z URL (vše na jednom místě)
+- `app/globals.css` – barvy, písma a společné třídy vzhledu (`.btn`, `.input`, `.card`, `.title`…)
+- `lib/lead-filters.ts` – skupiny stavů a adresy filtrů v administraci
 - `lib/metrics.ts` – souhrn pro administraci (vč. tržeb z proběhlých schůzek)
 - `lib/feedback.ts` + `lib/feedback-format.ts` – uložení zpětné vazby a issue na GitHubu; `components/feedback-*.tsx`, `components/after-order-question.tsx` – panel a otázka
 - `lib/schema.ts` + `migrations/NNN_*.sql` – tabulky `leads` a `feedback`; `scripts/migrate.mjs` migrace spouští (na Vercelu při produkčním buildu, po nich seed a demo účty)
@@ -121,7 +123,7 @@ Klient se nepřihlašuje – jeho stranu jde projít bez účtu přes `/objednat
 - Server (`app/api/auth/[...path]`) přeloží jméno na skrytý technický e-mail (`demo@architipy-demo.cz`) a skutečné heslo z env `DEMO_PASSWORD`. Demo účet má přístup do administrace natvrdo v kódu (`isAdmin` v `lib/auth.ts`), bez `ADMIN_EMAILS`. V appce se místo e-mailu ukazuje jeho jméno (`displayName`).
 - Účty se zakládají samy, idempotentně (`lib/demo-bootstrap.ts`): při produkčním buildu (`scripts/demo-accounts.mjs` po migracích a seedu) a pojistkou při prvním přihlášení demo účtu, pokud ještě neexistuje. Používá oficiální endpoint Neon Auth `sign-up/email` s hlavičkou Origin z trusted domains (produkční adresa, záložně localhost), takže hash hesla počítá sám Neon Auth. Demo e-maily projdou kontrolou `ALLOWED_EMAILS` i webhookem natvrdo. Kdyby Neon Auth vyžadoval ověření e-mailu, demo e-maily se v `neon_auth.user` označí jako ověřené; zároveň se tam srovná zobrazované jméno.
 - Ukázková data (`lib/demo-data.ts`) se nahrají samy při produkčním buildu (`scripts/seed.mjs`, jen doplní chybějící – `ON CONFLICT DO NOTHING`).
-- **Přegenerovat demo data** – tlačítko dole v administraci (po potvrzení): v jedné transakci smaže všechny poptávky, nahraje výchozí sadu s daty relativně k dnešku, idempotentně dozaloží demo účty všech rolí a smaže fotky smazaných poptávek. Zpětná vazba (tabulka `feedback`) zůstává. Výchozí sada nesmí obsahovat testovací zbytky – hlídá `tests/demo-data.test.ts`.
+- **Přegenerovat demo data** – tlačítko v administraci na záložce „Zpětná vazba“ (po potvrzení): v jedné transakci smaže všechny poptávky, nahraje výchozí sadu s daty relativně k dnešku, idempotentně dozaloží demo účty všech rolí a smaže fotky smazaných poptávek. Zpětná vazba (tabulka `feedback`) zůstává. Výchozí sada nesmí obsahovat testovací zbytky – hlídá `tests/demo-data.test.ts`.
 - Automatické testy (`npm test`) databázi nepoužívají, takže v demo datech nic nezanechají.
 
 ## Spuštění

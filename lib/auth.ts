@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { createNeonAuth } from "@neon/auth/next/server";
 import { connection } from "next/server";
+import { cache } from "react";
 import { isDemoEmail } from "@/lib/demo-account";
 
 // Tajemství pro cookies odvozujeme z DATABASE_URL, ať není potřeba další secret.
@@ -19,12 +20,12 @@ export function auth() {
   return instance;
 }
 
-/** Přihlášený uživatel, nebo null. */
-export async function currentUser() {
+/** Přihlášený uživatel, nebo null. V rámci jednoho vykreslení se ptá jen jednou (layout i stránka). */
+export const currentUser = cache(async () => {
   await connection(); // stránky se sezením se vždy renderují na požádání
   const { data } = await auth().getSession();
   return data?.user ?? null;
-}
+});
 
 /** Přihlášený uživatel; jinak vyhodí chybu (pro server actions a API). */
 export async function requireUser() {

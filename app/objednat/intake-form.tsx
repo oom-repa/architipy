@@ -38,9 +38,9 @@ export function IntakeForm({ defaultProduct }: { defaultProduct: ProductId }) {
           {PRODUCT_IDS.map((id) => (
             <label
               key={id}
-              className="card flex cursor-pointer gap-3 p-4 transition has-checked:border-ink has-checked:ring-1 has-checked:ring-ink"
+              className="card flex cursor-pointer gap-3 p-4 transition has-checked:bg-band has-checked:ring-1 has-checked:ring-ink"
             >
-              <input type="radio" name="product" value={id} defaultChecked={id === defaultProduct} className="mt-1 accent-ink" />
+              <input type="radio" name="product" value={id} defaultChecked={id === defaultProduct} className="mt-1 size-4 shrink-0 accent-ink" />
               <span>
                 <span className="block font-semibold">{PRODUCTS[id].name}</span>
                 <span className="block text-sm text-muted">{formatPrice(PRODUCTS[id].price)}</span>
@@ -99,12 +99,12 @@ export function IntakeForm({ defaultProduct }: { defaultProduct: ProductId }) {
           type="file"
           accept="image/*"
           multiple
-          className="block w-full text-sm text-muted file:mr-4 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-medium file:text-white"
+          className="block w-full text-sm text-muted file:mr-4 file:min-h-11 file:cursor-pointer file:border file:border-solid file:border-ink file:bg-white file:px-4 file:text-sm file:font-semibold file:text-ink"
         />
       </div>
 
       <label className="flex gap-3 text-sm">
-        <input type="checkbox" name="consent" value="ano" required className="mt-1 accent-accent" />
+        <input type="checkbox" name="consent" value="ano" required className="mt-0.5 size-5 shrink-0 accent-ink" />
         <span>
           Souhlasím se zpracováním kontaktních údajů, popisu a fotek prostoru, aby se mi architektka mohla ozvat a domluvit schůzku.{" "}
           <Link href="/zpracovani-udaju" target="_blank" className="underline hover:text-accent">
@@ -113,7 +113,7 @@ export function IntakeForm({ defaultProduct }: { defaultProduct: ProductId }) {
         </span>
       </label>
 
-      {error && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="border border-accent px-4 py-3 text-sm font-medium text-accent">{error}</p>}
 
       <div className="space-y-3">
         <button disabled={pending} className="btn-primary w-full sm:w-auto">

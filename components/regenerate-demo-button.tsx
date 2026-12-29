@@ -6,7 +6,7 @@ import { regenerateDemoData } from "@/app/admin/actions";
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <button disabled={pending} className="btn">
+    <button disabled={pending} className="btn min-h-[52px] px-6">
       {pending ? "Přegenerovávám…" : "Přegenerovat demo data"}
     </button>
   );

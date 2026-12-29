@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FEEDBACK_KINDS, PANEL_KINDS, type FeedbackKind } from "@/lib/feedback-format";
+import { MicIcon } from "./icons";
 import { sendFeedback, trackErrors } from "./feedback-client";
 
 /** Plovoucí tlačítko „Zpětná vazba“ na každé stránce, i pro nepřihlášené. */
@@ -32,10 +33,10 @@ export function FeedbackWidget() {
   return (
     <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3 print:hidden">
       {open && (
-        <form onSubmit={submit} className="card w-[min(22rem,calc(100vw-2rem))] space-y-3 p-4 shadow-xl">
+        <form onSubmit={submit} className="card w-[min(22rem,calc(100vw-2rem))] space-y-3 p-4">
           <div className="flex items-center justify-between">
             <p className="font-semibold">Zpětná vazba</p>
-            <button type="button" onClick={() => setOpen(false)} className="text-muted hover:text-ink" aria-label="Zavřít">
+            <button type="button" onClick={() => setOpen(false)} className="-m-2 size-11 text-muted hover:text-accent" aria-label="Zavřít">
               ✕
             </button>
           </div>
@@ -54,7 +55,7 @@ export function FeedbackWidget() {
                     key={k}
                     type="button"
                     onClick={() => setKind(k)}
-                    className={`rounded-full border px-3 py-1 text-sm ${kind === k ? "border-ink bg-ink text-white" : "border-line"}`}
+                    className={`min-h-11 border border-ink px-3 text-sm ${kind === k ? "bg-ink text-white" : "bg-white hover:bg-band"}`}
                   >
                     {FEEDBACK_KINDS[k]}
                   </button>
@@ -67,7 +68,7 @@ export function FeedbackWidget() {
                   rows={4}
                   required
                   placeholder={kind === "chyba" ? "Co nefunguje?" : kind === "napad" ? "Co vám chybí?" : "Jak to na vás působí?"}
-                  className="input pr-10 text-sm"
+                  className="input pr-12 text-sm"
                 />
                 <Dictation onText={(t) => setMessage((m) => (m ? `${m} ${t}` : t))} />
               </div>
@@ -77,8 +78,8 @@ export function FeedbackWidget() {
                 placeholder="Kdo jste? (nepovinné)"
                 className="input text-sm"
               />
-              {state === "error" && <p className="text-sm text-red-700">{error}</p>}
-              <button disabled={state === "sending"} className="btn-primary w-full py-2.5">
+              {state === "error" && <p className="text-sm font-medium text-accent">{error}</p>}
+              <button disabled={state === "sending"} className="btn-primary w-full">
                 {state === "sending" ? "Odesílám…" : "Odeslat"}
               </button>
               <p className="text-xs text-muted">Přiložíme adresu stránky, prohlížeč a technické údaje o chybě.</p>
@@ -86,7 +87,7 @@ export function FeedbackWidget() {
           )}
         </form>
       )}
-      <button onClick={() => setOpen((o) => !o)} className="btn-primary px-4 py-2.5 shadow-lg">
+      <button onClick={() => setOpen((o) => !o)} className="btn-primary min-h-11 border-white px-4 text-[15px]">
         Zpětná vazba
       </button>
     </div>
@@ -135,9 +136,9 @@ function Dictation({ onText }: { onText: (text: string) => void }) {
       onClick={toggle}
       title={active ? "Zastavit diktování" : "Diktovat"}
       aria-label={active ? "Zastavit diktování" : "Diktovat"}
-      className={`absolute top-2 right-2 rounded-full p-1.5 text-sm ${active ? "bg-red-600 text-white" : "text-muted hover:text-ink"}`}
+      className={`absolute top-px right-px inline-flex size-11 items-center justify-center ${active ? "bg-accent text-white" : "text-muted hover:text-ink"}`}
     >
-      🎤
+      <MicIcon />
     </button>
   );
 }
