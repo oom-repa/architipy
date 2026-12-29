@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AFTER_ORDER_QUESTION } from "@/lib/feedback-format";
+import { ThumbIcon } from "./icons";
 import { sendFeedback, trackErrors } from "./feedback-client";
 
 const SEEN_KEY = "architipy_after_order_question";
@@ -39,7 +40,7 @@ export function AfterOrderQuestion() {
       <button
         type="button"
         onClick={() => setVisible(false)}
-        className="absolute top-3 right-4 text-muted hover:text-ink"
+        className="absolute top-1 right-1 size-11 text-muted hover:text-accent"
         aria-label="Zavřít"
       >
         ✕
@@ -56,10 +57,10 @@ export function AfterOrderQuestion() {
                 key={r}
                 type="button"
                 onClick={() => setRating(r)}
-                aria-label={r === "nahoru" ? "Palec nahoru" : "Palec dolů"}
-                className={`rounded-full border px-4 py-1.5 text-lg ${rating === r ? "border-ink bg-ink" : "border-line"}`}
+                aria-pressed={rating === r}
+                className={`inline-flex min-h-11 items-center border border-ink px-5 ${rating === r ? "bg-ink text-white" : "bg-white hover:bg-band"}`}
               >
-                {r === "nahoru" ? "👍" : "👎"}
+                <ThumbIcon rating={r} />
               </button>
             ))}
           </div>

@@ -12,10 +12,10 @@ export const metadata: Metadata = { title: "O tomto demu – Architipy" };
 const WORKS = [
   "Úvodní stránka s nabídkou obou služeb a zachycením kanálu z adresy (?ref=, utm_source, utm_campaign) – kanál se uloží k poptávce, bez parametru „direct“.",
   "Objednávkový formulář: výběr služby, kontakt, popis problému, oblast, termíny a až 3 fotky. Poptávka se opravdu uloží do databáze.",
-  "Administrace architektky: souhrn (poptávky, konverze, spokojenost, mininávrhy), rozpad podle kanálů s návštěvami, náklady a cenou získání zákazníka, filtr podle stavu a kanálu.",
+  "Administrace architektky: souhrn (poptávky, konverze, spokojenost, mininávrhy), seznam poptávek s detailem a filtrem podle stavu a kanálu, na záložce „Kanály“ rozpad s návštěvami, náklady a cenou získání zákazníka.",
   "Úprava poptávky: stav, interní poznámka, spokojenost 1–10, „koupil mininávrh“ a poznatek po schůzce.",
-  "Zpětná vazba tlačítkem vpravo dole na každé stránce – ukládá se a je vidět dole v administraci.",
-  "Přegenerování demo dat jedním tlačítkem dole v administraci – vrátí demo do výchozího stavu s daty k dnešku.",
+  "Zpětná vazba tlačítkem vpravo dole na každé stránce – ukládá se a je vidět v administraci na záložce „Zpětná vazba“.",
+  "Přegenerování demo dat jedním tlačítkem v administraci na záložce „Zpětná vazba“ – vrátí demo do výchozího stavu s daty k dnešku.",
 ];
 
 const SIMULATED = [
@@ -32,11 +32,10 @@ export default async function AboutDemoPage() {
   const architect = DEMO_ACCOUNTS[0];
   return (
     <div className="mx-auto max-w-3xl px-5 py-14">
-      <p className="eyebrow">Demo</p>
-      <h1 className="mt-3 font-serif text-4xl tracking-tight">O tomto demu</h1>
+      <h1 className="title">O tomto demu</h1>
 
       <section className="mt-8">
-        <h2 className="font-serif text-2xl tracking-tight">K čemu aplikace slouží</h2>
+        <h2 className="subtitle">K čemu aplikace slouží</h2>
         <p className="mt-3 text-muted">
           Architipy je web, kde si lidé domluví krátkou osobní konzultaci s architektkou – nad rozmístěním nábytku,
           dispozicí nebo drobnou rekonstrukcí. Architektka v administraci vidí poptávky a hlavně to, ze kterého kanálu
@@ -45,7 +44,7 @@ export default async function AboutDemoPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="font-serif text-2xl tracking-tight">Role</h2>
+        <h2 className="subtitle">Role</h2>
         <ul className="mt-3 space-y-3">
           <li className="card p-4">
             <p className="font-semibold">Klient (zákazník)</p>
@@ -64,7 +63,7 @@ export default async function AboutDemoPage() {
 
       <section className="mt-10 grid gap-8 sm:grid-cols-2">
         <div>
-          <h2 className="font-serif text-2xl tracking-tight">Co opravdu funguje</h2>
+          <h2 className="subtitle">Co opravdu funguje</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {WORKS.map((item) => (
               <li key={item} className="flex gap-2">
@@ -75,7 +74,7 @@ export default async function AboutDemoPage() {
           </ul>
         </div>
         <div>
-          <h2 className="font-serif text-2xl tracking-tight">Co je simulované nebo chybí</h2>
+          <h2 className="subtitle">Co je simulované nebo chybí</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {SIMULATED.map((item) => (
               <li key={item} className="flex gap-2">
@@ -88,7 +87,7 @@ export default async function AboutDemoPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="font-serif text-2xl tracking-tight">Jak demo předvést za pět minut</h2>
+        <h2 className="subtitle">Jak demo předvést za pět minut</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5">
           <li>
             Otevřete úvodní stránku s kanálem v adrese, např. <Link href="/?ref=ukazka">/?ref=ukazka</Link>, a ukažte
@@ -102,9 +101,9 @@ export default async function AboutDemoPage() {
           </li>
           <li>
             V administraci je nová poptávka nahoře s kanálem „ukazka“. Změňte stav na „Proběhlo“, doplňte spokojenost a
-            „koupil mininávrh“ a uložte – souhrn i tabulka kanálů se přepočítají.
+            „koupil mininávrh“ a uložte – souhrn i záložka „Kanály“ se přepočítají.
           </li>
-          <li>Po ukázce klikněte na „Přegenerovat demo data“ (tady nebo dole v administraci) – demo bude zase ve výchozím stavu.</li>
+          <li>Po ukázce klikněte na „Přegenerovat demo data“ (tady nebo v administraci na záložce „Zpětná vazba“) – demo bude zase ve výchozím stavu.</li>
         </ol>
         {isAdmin(user) && (
           <div className="mt-4">

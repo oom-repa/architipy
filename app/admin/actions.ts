@@ -63,7 +63,7 @@ export async function saveAcquisition(form: FormData) {
       else await tx.delete(channelCosts).where(eq(channelCosts.channel, channel));
     }
   });
-  revalidatePath("/admin");
+  revalidatePath("/admin/kanaly");
 }
 
 /**
@@ -95,6 +95,6 @@ export async function regenerateDemoData() {
   });
   if (result.photoKeys.length > 0) await deletePhotos(result.photoKeys);
 
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   redirect(`/admin?obnoveno=${result.inserted}`);
 }

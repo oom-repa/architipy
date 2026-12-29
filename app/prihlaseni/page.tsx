@@ -35,8 +35,7 @@ export default function SignInPage() {
   return (
     <div className="mx-auto max-w-sm px-5 py-20">
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <p className="eyebrow">Administrace</p>
-        <h1 className="font-serif text-3xl tracking-tight">Přihlášení</h1>
+        <h1 className="title">Přihlášení</h1>
         <div>
           <label htmlFor="email" className="label">
             E-mail nebo jméno
@@ -58,14 +57,14 @@ export default function SignInPage() {
           </label>
           <input id="password" name="password" type="password" required autoComplete="current-password" className="input" />
         </div>
-        {error && <p className="text-sm text-red-700">{error}</p>}
+        {error && <p className="text-sm font-medium text-accent">{error}</p>}
         <button disabled={pending} className="btn-primary">
           {pending ? "Přihlašuji…" : "Přihlásit"}
         </button>
       </form>
 
-      <section className="mt-10 border-t border-line pt-6">
-        <h2 className="font-semibold">Vyzkoušet demo</h2>
+      <section className="mt-10 border-t border-ink pt-6">
+        <h2 className="subtitle">Vyzkoušet demo</h2>
         <p className="mt-1 text-sm text-muted">
           Každá role má vlastní demo účet s ukázkovými daty. Heslo je u všech <strong>{DEMO_INPUT_PASSWORD}</strong>.{" "}
           <Link href="/o-demu" className="underline hover:text-accent">
