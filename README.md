@@ -1,5 +1,7 @@
 # Architipy
 
+**Běží na:** https://architipy.vercel.app
+
 Prototyp pro pilot: web, kde si lidé domluví osobní konzultaci s architektkou, a administrace, která ukazuje, ze kterého kanálu poptávky přicházejí. Platba i komunikace s klientem probíhají mimo appku.
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle (jen query builder), Neon Auth (jen admin, registrace vypnutá), Neon Object Storage (fotky, privátní bucket `lead-photos`). Hosting Vercel (`fra1`), `Dockerfile` jako záložní cesta.
